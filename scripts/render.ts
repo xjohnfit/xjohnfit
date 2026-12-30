@@ -1,6 +1,6 @@
 // Draws the images in the README. Runs on Node 24 with no dependencies: node scripts/render.ts
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { apps, getContributions, ping, type App, type Day, type Status } from './data.ts';
+import { apps, getContributions, links, ping, type App, type Day, type Status } from './data.ts';
 import { gradient, measure, svg, text, themes, wrap, type Theme } from './svg.ts';
 
 const token = process.env.GITHUB_TOKEN;
@@ -56,6 +56,16 @@ function card(t: Theme, app: App, status: Status | null) {
     `.p{animation:pulse 2.4s ease-in-out infinite}@keyframes pulse{50%{opacity:.35}}`);
 }
 
+function button(t: Theme, link: (typeof links)[number], index: number) {
+  const [w, h, gap] = [164, 54, 8];
+  const color = [t.blue, t.violet, t.violet, t.pink][index];
+  return svg(w, h + gap, `${link.name}: ${link.detail}`,
+    `<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="10" fill="${t.panel}" stroke="${t.line}"/>`
+    + `<path transform="translate(14 17)" d="${link.icon}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`
+    + text(link.name, 45, 25, { font: 'sans', size: 14.5, fill: t.text })
+    + text(link.detail, 45, 41, { font: 'sans', size: 11, fill: t.muted }));
+}
+
 function pipeline(t: Theme) {
   const [w, h, y] = [840, 132, 52];
   const steps = [['push', 'main'], ['test', 'api + web'], ['scan', 'trivy, source'], ['build', 'docker'], ['scan', 'trivy, images'], ['approve', 'me, by hand'], ['deploy', 'k3s on my VPS']];
@@ -88,6 +98,7 @@ for (const [name, theme] of Object.entries(themes)) {
   const save = (file: string, content: string) => writeFileSync(new URL(`${file}-${name}.svg`, out), content);
   save('hero', hero(theme, total, days));
   save('pipeline', pipeline(theme));
+  links.forEach((link, i) => save(`link-${link.slug}`, button(theme, link, i)));
   apps.forEach((app, i) => save(app.slug, card(theme, app, statuses[i])));
 }
 console.log(`${total} contributions`, Object.fromEntries(apps.map((app, i) => [app.slug, statuses[i]])));

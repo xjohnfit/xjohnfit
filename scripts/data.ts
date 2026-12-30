@@ -27,6 +27,14 @@ export const apps: App[] = [
     stack: 'React · Express · MongoDB · Socket.IO' },
 ];
 
+// Icons are outlines on a 20 by 20 grid.
+export const links = [
+  { slug: 'portfolio', name: 'Portfolio', detail: 'codewithxjohn.com', icon: 'M7 5L2 10L7 15M13 5L18 10L13 15' },
+  { slug: 'linkedin', name: 'LinkedIn', detail: 'in/xjohnfit', icon: 'M10 9.5A3.5 3.5 0 1 0 10 2.5A3.5 3.5 0 1 0 10 9.5M3 18C3 14.5 6 12.5 10 12.5S17 14.5 17 18' },
+  { slug: 'youtube', name: 'YouTube', detail: '@xjohnfitcodes', icon: 'M5 3L17 10L5 17Z' },
+  { slug: 'email', name: 'Email me', detail: 'replies in 24 hours', icon: 'M2 4H18V16H2ZM2 5L10 11L18 5' },
+];
+
 /** The same numbers GitHub shows on the profile. Without a token, uses the committed sample. */
 export async function getContributions(token?: string): Promise<{ total: number; days: Day[] }> {
   if (!token) return JSON.parse(readFileSync(new URL('../data/sample.json', import.meta.url), 'utf8')).contributions;
